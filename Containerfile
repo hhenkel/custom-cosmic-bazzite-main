@@ -4,7 +4,6 @@ COPY build.sh /tmp/build.sh
 
 RUN chmod +x /tmp/build.sh &&\
     /tmp/build.sh && \
-    dnf5 clean all && \
-    ostree container commit
+    dnf5 clean all
 
 RUN bootc container lint

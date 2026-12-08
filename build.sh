@@ -12,6 +12,21 @@ gpgkey=https://pkgs.netbird.io/yum/repodata/repomd.xml.key
 repo_gpgcheck=1
 EOF
 
-dnf5 -y install @cosmic-desktop @cosmic-desktop-apps
-rpm-ostree install netbird-ui
-dnf5 clean all
+dnf5 -y install @cosmic-desktop @cosmic-desktop-apps systemd-journal-remote crun-krun
+dnf5 install -y --setopt=tsflags=noscripts netbird-ui
+
+chmod 0600 /etc/sysconfig/netbird
+/usr/bin/netbird service install || true
+
+tee /usr/lib/tmpfiles.d/netbird.conf <<EOF
+d /var/log/netbird 0755 root root -
+d /var/lib/netbird 0700 root root -
+EOF
+
+systemctl enable netbird.service
+
+mkdir -p /nix && \
+chmod +x /usr/libexec/setup-nix-subvol.sh && \
+systemctl enable nix-subvol-setup.service
+
+dnf install -y nix-daemon.noarch
